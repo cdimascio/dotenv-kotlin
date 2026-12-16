@@ -10,7 +10,7 @@
 
   <groupId>io.github.cdimascio</groupId>
   <artifactId>dotenv-kotlin</artifactId>
-  <version>6.5.1</version>
+  <version>6.6.0</version>
 
   <licenses>
     <license>
@@ -49,57 +49,59 @@
   </developers>
 
   <properties>
-    <dotenv.version>3.2.0</dotenv.version>
-    <maven.compiler.release>11</maven.compiler.release>
-    <kotlin.version>1.9.22</kotlin.version>
-    <main.class>io.cdimascio.DotenvKt</main.class>
-    <junit.version>5.10.1</junit.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.plugin>3.12.1</maven.compiler.plugin>
-    <maven.source.plugin>3.3.1</maven.source.plugin>
-    <maven.javadoc.plugin>3.6.3</maven.javadoc.plugin>
-    <maven.jar.plugin>3.3.0</maven.jar.plugin>
-    <maven.jacoco.plugin>0.8.11</maven.jacoco.plugin>
-    <maven.surefire.plugin>3.2.3</maven.surefire.plugin>
-    <dokka.version>1.9.10</dokka.version>
-    <bintray.subject>cdimascio</bintray.subject>
-    <bintray.repo>maven</bintray.repo>
-    <bintray.package>dotenv-kotlin</bintray.package>
+    <maven.compiler.release>11</maven.compiler.release>
+    <!-- Emit Kotlin 2.0 metadata for existing Kotlin 1.9 clients. -->
+    <kotlin.plugin.version>2.3.21</kotlin.plugin.version>
+    <kotlin.compiler.jvmTarget>${maven.compiler.release}</kotlin.compiler.jvmTarget>
+    <kotlin.compiler.languageVersion>2.0</kotlin.compiler.languageVersion>
+    <kotlin.compiler.daemon>false</kotlin.compiler.daemon>
+    <dotenv.version>3.3.0</dotenv.version>
+    <kotlin.version>2.0.21</kotlin.version>
+    <junit.version>5.14.5</junit.version>
+    <dokka.version>2.3.1</dokka.version>
+    <maven.compiler.plugin>3.16.0</maven.compiler.plugin>
+    <maven.source.plugin>3.4.0</maven.source.plugin>
+    <maven.jar.plugin>3.5.1</maven.jar.plugin>
+    <maven.jacoco.plugin>0.8.16</maven.jacoco.plugin>
+    <maven.surefire.plugin>3.7.0</maven.surefire.plugin>
+    <central.skipUpload>true</central.skipUpload>
   </properties>
 
-  <pluginRepositories>
-    <pluginRepository>
-        <id>central</id>
-        <name>Maven Central</name>
-        <url>https://repo.maven.apache.org/maven2</url>
-    </pluginRepository>
-  </pluginRepositories>
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
 
   <dependencies>
     <dependency>
       <groupId>org.jetbrains.kotlin</groupId>
       <artifactId>kotlin-stdlib</artifactId>
       <version>${kotlin.version}</version>
-      <scope>compile</scope>
     </dependency>
 
     <dependency>
       <groupId>io.github.cdimascio</groupId>
       <artifactId>dotenv-java</artifactId>
       <version>${dotenv.version}</version>
-      <scope>compile</scope>
     </dependency>
 
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
-      <version>${junit.version}</version>
       <scope>test</scope>
     </dependency>
 
     <dependency>
       <groupId>org.jetbrains.kotlin</groupId>
-      <artifactId>kotlin-test-junit</artifactId>
+      <artifactId>kotlin-test-junit5</artifactId>
       <version>${kotlin.version}</version>
       <scope>test</scope>
     </dependency>
@@ -108,7 +110,26 @@
   <build>
     <sourceDirectory>${project.basedir}/src/main/kotlin</sourceDirectory>
     <plugins>
-
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-clean-plugin</artifactId>
+        <version>3.5.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>3.5.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-install-plugin</artifactId>
+        <version>3.2.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-deploy-plugin</artifactId>
+        <version>3.2.0</version>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
@@ -118,12 +139,16 @@
       <plugin>
         <artifactId>kotlin-maven-plugin</artifactId>
         <groupId>org.jetbrains.kotlin</groupId>
-        <version>${kotlin.version}</version>
-
+        <version>${kotlin.plugin.version}</version>
+        <configuration>
+          <args>
+            <arg>-Xjdk-release=${maven.compiler.release}</arg>
+          </args>
+        </configuration>
         <executions>
           <execution>
             <id>compile</id>
-            <phase>process-sources</phase>
+            <phase>compile</phase>
             <goals>
               <goal>compile</goal>
             </goals>
@@ -137,7 +162,6 @@
             <configuration>
               <sourceDirs>
                 <sourceDir>${project.basedir}/src/test/kotlin</sourceDir>
-                <sourceDir>${project.basedir}/src/test/java</sourceDir>
               </sourceDirs>
             </configuration>
           </execution>
@@ -148,23 +172,13 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>
         <version>${maven.jar.plugin}</version>
-        <configuration>
-          <archive>
-            <manifest>
-              <addClasspath>true</addClasspath>
-              <mainClass>${main.class}</mainClass>
-            </manifest>
-          </archive>
-        </configuration>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>${maven.surefire.plugin}</version>
         <configuration>
-          <includes>
-            <include>**/*.java</include>
-          </includes>
+          <failIfNoTests>true</failIfNoTests>
         </configuration>
       </plugin>
       <plugin>
@@ -182,57 +196,22 @@
         </executions>
       </plugin>
       <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-javadoc-plugin</artifactId>
-        <version>${maven.javadoc.plugin}</version>
+        <groupId>org.jetbrains.dokka</groupId>
+        <artifactId>dokka-maven-plugin</artifactId>
+        <version>${dokka.version}</version>
         <configuration>
+          <offlineMode>true</offlineMode>
         </configuration>
         <executions>
           <execution>
             <id>attach-javadocs</id>
-            <phase>compile</phase>
+            <phase>package</phase>
             <goals>
-              <goal>jar</goal>
+              <goal>javadocJar</goal>
             </goals>
           </execution>
         </executions>
       </plugin>
-      <plugin>
-        <groupId>org.jetbrains.dokka</groupId>
-        <artifactId>dokka-maven-plugin</artifactId>
-        <version>${dokka.version}</version>
-        <executions>
-          <execution>
-            <phase>prepare-package</phase>
-            <goals>
-              <goal>dokka</goal>
-            </goals>
-          </execution>
-        </executions>
-        <configuration>
-          <dokkaPlugins>
-            <plugin>
-              <groupId>org.jetbrains.dokka</groupId>
-              <artifactId>kotlin-as-java-plugin</artifactId>
-              <version>${dokka.version}</version>
-            </plugin>
-          </dokkaPlugins>
-        </configuration>
-      </plugin>
-
-      <!--      <plugin>-->
-      <!--        <groupId>org.jetbrains.dokka</groupId>-->
-      <!--        <artifactId>dokka-maven-plugin</artifactId>-->
-      <!--        <version>${dokka.version}</version>-->
-      <!--        <executions>-->
-      <!--          <execution>-->
-      <!--            <phase>pre-site</phase>-->
-      <!--            <goals>-->
-      <!--              <goal>dokka</goal>-->
-      <!--            </goals>-->
-      <!--          </execution>-->
-      <!--        </executions>-->
-      <!--      </plugin>-->
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
@@ -246,36 +225,9 @@
           </execution>
         </executions>
       </plugin>
-      <plugin>
-        <groupId>org.sonatype.plugins</groupId>
-        <artifactId>nexus-staging-maven-plugin</artifactId>
-        <version>1.6.13</version>
-        <extensions>true</extensions>
-        <configuration>
-          <serverId>ossrh</serverId>
-          <nexusUrl>https://oss.sonatype.org/</nexusUrl>
-          <autoReleaseAfterClose>true</autoReleaseAfterClose>
-        </configuration>
-      </plugin>
     </plugins>
   </build>
 
-
-  <distributionManagement>
-    <snapshotRepository>
-      <id>ossrh</id>
-      <url>https://oss.sonatype.org/content/repositories/snapshots</url>
-    </snapshotRepository>
-    <repository>
-      <id>ossrh</id>
-      <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
-    </repository>
-<!--    <repository>-->
-<!--      <id>github</id>-->
-<!--      <name>Carmine M DiMascio</name>-->
-<!--      <url>https://maven.pkg.github.com/cdimascio/dotenv-kotlin</url>-->
-<!--    </repository>-->
-  </distributionManagement>
   <profiles>
     <profile>
       <id>release-sign-artifacts</id>
@@ -289,8 +241,40 @@
         <plugins>
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-enforcer-plugin</artifactId>
+            <version>3.7.0</version>
+            <executions>
+              <execution>
+                <id>enforce-release-jdk</id>
+                <goals>
+                  <goal>enforce</goal>
+                </goals>
+                <configuration>
+                  <rules>
+                    <requireJavaVersion>
+                      <version>[25,26)</version>
+                    </requireJavaVersion>
+                  </rules>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>0.12.0</version>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>ossrh</publishingServerId>
+              <autoPublish>false</autoPublish>
+              <skipUpload>${central.skipUpload}</skipUpload>
+              <waitUntil>validated</waitUntil>
+            </configuration>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-gpg-plugin</artifactId>
-            <version>3.2.4</version>
+            <version>3.2.8</version>
             <executions>
               <execution>
                 <id>sign-artifacts</id>

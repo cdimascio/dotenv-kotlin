@@ -1,87 +1,73 @@
 # Contributing
 
-## Develop
+## Local build
 
-#### 1. Fork it
-
-#### 2. Build the project
-
-```shell
-# java 8 required
-`export JAVA_HOME=/path/to/java8/home`
-
-mvn clean compile test
-```
-
-#### 3. Make a change
-
-fix a bug, add a feature, update the doc, etc
-
-#### 4. Run the Tests
+Use Maven 3.9.x and a JDK from the CI matrix (11, 17, 21, 25 or 27).
+Check the active JDK with `mvn -version`. The build targets Java 11.
 
 ```shell
-mvn test
+mvn clean verify jacoco:report
 ```
 
-#### 5. Create a PR
+This runs the Kotlin and Java tests and builds the library, sources and Dokka
+Javadoc JARs. The coverage report is in `target/site/jacoco/index.html`.
 
-## Misc
+The Kotlin compiler plugin and standard library versions are deliberately
+separate. Kotlin 2.0 language mode keeps this library consumable from Kotlin
+1.9.22. Check both the older and current Kotlin consumers when upgrading.
+See the [Maven example](examples/maven-simple/README.md).
 
-#### Add yourself as a contributor
+## Pull requests
 
-After your PR has been merged, add yourself as a contributor.
+Fork the repository, create a branch, add tests for your change, and open a
+pull request against `master`. After merging, you can ask the contributors
+bot for credit by commenting on the PR.
 
-To do so, add a comment like the following on your PR:
+> @all-contributors please add @your-username for code and test!
 
-@all-contributors please add @your-username for code and test!
+## Maintainer release checks
 
-_Replace code with doc or test or infra or some combination depending on your contribution._
-
-#### Package
-
-Contributors are not responsible for pushing packages to mavencentral and jcenter. Contributors are responsible for validating that the package step succeeds.
+Use JDK 25 for the release profile. Update the project version, README,
+example dependency and `CHANGE_HISTORY.md` together. Verify the JDK with
+`mvn -version` and use a clean checkout of the reviewed commit.
 
 ```shell
-mvn clean package dokka:javadocJar
+# Sign the artifacts locally with GPG.
+mvn -DperformRelease=true clean verify
+
+# Assemble a local bundle using the signed files, without invoking deploy.
+set -e
+version=6.6.0
+name=dotenv-kotlin-$version
+dest=target/staging/io/github/cdimascio/dotenv-kotlin/$version
+mkdir -p "$dest"
+cp pom.xml "$dest/$name.pom"
+cp target/"$name"*.jar target/"$name"*.asc "$dest/"
+(
+  cd "$dest"
+  for file in *.pom *.jar; do
+    gpg --verify "$file.asc" "$file"
+    for bits in 1 256 512; do
+      shasum -a "$bits" "$file" | awk '{print $1}' > "$file.sha$bits"
+    done
+    openssl dgst -md5 "$file" | awk '{print $NF}' > "$file.md5"
+  done
+)
+(cd target/staging && zip -qr ../central-bundle.zip io)
+unzip -t target/central-bundle.zip
 ```
 
-### Publish to GitHub Packages
+Check `target/central-bundle.zip` for the POM, library, sources and Javadoc,
+their detached signatures and checksums. Run the packaged consumer on Java 11.
 
-Add `distributionManagement` to `pom.xml`
+## Publication
 
-```xml
-  <distributionManagement>
-    <repository>
-      <id>github</id>
-      <name>Carmine M DiMascio</name>
-      <url>https://maven.pkg.github.com/cdimascio/dotenv-kotlin</url>
-    </repository>
-  </distributionManagement>
-```
+After approval, use the [Central Portal](https://central.sonatype.com/publishing)
+to upload the reviewed bundle for validation and manually publish it. The
+Maven plugin also supports an explicit upload with
+`-Dcentral.skipUpload=false` during a release deploy. That path needs a
+Central Portal user token under server ID `ossrh` in Maven settings and creates
+a new bundle. Automatic publication is disabled. Keep credentials outside Git.
 
-```shell
-# deploy to github packages
-mvn deploy -Dregistry=https://maven.pkg.github.com/cdimascio -Dtoken=XXXX
-```
-https://docs.github.com/en/packages/using-github-packages-with-your-projects-ecosystem/configuring-apache-maven-for-use-with-github-packages
-
-
-```shell
-# deploy to maven central
-mvn clean package dokka:javadocJar deploy -DperformRelease=true
-```
-
-Go to SonaType: https://oss.sonatype.org/#stagingRepositories - select repository -> close -> (once closed) release
-
-## Publish raw artifacts / binaries
-
-### Generate
-Generate signed artifacts locally
-```shell
- mvn verify -P release-sign-artifacts -DperformRelease=true 
-```
-
-### Publish to github release
-```shell
-gh release upload v6.4.2 target/*.jar.asc --clobber  
-```
+After confirming the version on Maven Central, tag the release commit and
+attach the same four artifacts and detached signatures to the GitHub release.
