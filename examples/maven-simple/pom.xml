@@ -10,8 +10,9 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>11</maven.compiler.release>
-    <kotlin.compiler.jvmTarget>11</kotlin.compiler.jvmTarget>
+    <kotlin.compiler.jvmTarget>${maven.compiler.release}</kotlin.compiler.jvmTarget>
     <kotlin.compiler.daemon>false</kotlin.compiler.daemon>
+    <exec.mainClass>io.github.cdimascio.examples.dotenv.Main</exec.mainClass>
     <kotlin.version>2.5.0</kotlin.version>
     <dotenv-kotlin.version>6.6.0</dotenv-kotlin.version>
   </properties>
@@ -21,6 +22,16 @@
       <groupId>io.github.cdimascio</groupId>
       <artifactId>dotenv-kotlin</artifactId>
       <version>${dotenv-kotlin.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.github.cdimascio</groupId>
+      <artifactId>dotenv-java</artifactId>
+      <version>3.3.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.jetbrains.kotlin</groupId>
+      <artifactId>kotlin-stdlib</artifactId>
+      <version>${kotlin.version}</version>
     </dependency>
   </dependencies>
 
@@ -54,7 +65,7 @@
             <configuration>
               <archive>
                 <manifest>
-                  <mainClass>io.github.cdimascio.examples.dotenv.Main</mainClass>
+                  <mainClass>${exec.mainClass}</mainClass>
                 </manifest>
               </archive>
               <descriptorRefs>
@@ -63,6 +74,36 @@
             </configuration>
           </execution>
         </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-clean-plugin</artifactId>
+        <version>3.5.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>3.5.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.16.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.7.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.5.1</version>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.8.0</version>
       </plugin>
     </plugins>
   </build>
