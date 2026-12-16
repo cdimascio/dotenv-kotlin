@@ -1,3 +1,18 @@
+## 6.6.0
+
+### Upgrading
+
+* Requires Java 11 or newer. The Kotlin DSL and its public JVM signatures are unchanged.
+* Upgrade dotenv-java from 3.2.0 to [3.3.0](https://github.com/cdimascio/dotenv-java/releases/tag/v3.3.0). Double-quoted values with missing closing quotes or invalid trailing text now raise a `DotenvException` in strict mode. Malformed entry errors report a line number without echoing secrets.
+
+### Changes
+
+* Preserve apostrophes, embedded hashes and multiline values through the Kotlin DSL. Add regression tests for strict and lenient parsing.
+* Document file-only iteration with `Dotenv.Filter.DECLARED_IN_ENV_FILE` ([#68](https://github.com/cdimascio/dotenv-kotlin/issues/68)).
+* Build with Kotlin 2.3.21 and Kotlin 2.0 language metadata. Upgrade the standard library to 2.0.21 and test Kotlin 1.9.22 and 2.5.0 consumers.
+* Update Maven plugins, Dokka, JUnit Jupiter and JaCoCo. Test on JDKs 11, 17, 21, 25 and 27.
+* Build signed releases on JDK 25. Replace OSSRH staging with manual Central Portal publishing and disable uploads by default.
+
 ##  (2025-02-22)
 
 * v6.5.0 ([e8008bd](https://github.com/cdimascio/dotenv-kotlin/commit/e8008bd))

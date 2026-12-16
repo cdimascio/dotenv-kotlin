@@ -1,6 +1,6 @@
 # 🗝️ dotenv-kotlin 
 
-![](https://travis-ci.org/cdimascio/dotenv-kotlin.svg?branch=master) [![Coverage Status](https://coveralls.io/repos/github/cdimascio/dotenv-kotlin/badge.svg?branch=v6)](https://coveralls.io/github/cdimascio/dotenv-kotlin?branch=master) [![Maven Central](https://img.shields.io/maven-central/v/io.github.cdimascio/dotenv-kotlin.svg?label=Maven%20Central)](https://search.maven.org/artifact/io.github.cdimascio/dotenv-kotlin) [![Codacy Badge](https://api.codacy.com/project/badge/Grade/66b8195f0da544f1ad9ed1352c0ea66f)](https://app.codacy.com/app/cdimascio/dotenv-kotlin?utm_source=github.com&utm_medium=referral&utm_content=cdimascio/dotenv-kotlinv&utm_campaign=Badge_Grade_Dashboard) [![All Contributors](https://img.shields.io/badge/all_contributors-5-orange.svg?style=flat-square)](#contributors) [![](https://img.shields.io/gitter/room/cdimascio-oss/community?color=%23eb205a)](https://gitter.im/cdimascio-oss/community) ![](https://img.shields.io/badge/license-Apache%202.0-orange.svg)
+[![Build](https://github.com/cdimascio/dotenv-kotlin/actions/workflows/build.yml/badge.svg?branch=master)](https://github.com/cdimascio/dotenv-kotlin/actions/workflows/build.yml) [![Coverage Status](https://coveralls.io/repos/github/cdimascio/dotenv-kotlin/badge.svg?branch=master)](https://coveralls.io/github/cdimascio/dotenv-kotlin?branch=master) [![Maven Central](https://img.shields.io/maven-central/v/io.github.cdimascio/dotenv-kotlin.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/io.github.cdimascio/dotenv-kotlin) [![Codacy Badge](https://api.codacy.com/project/badge/Grade/66b8195f0da544f1ad9ed1352c0ea66f)](https://app.codacy.com/app/cdimascio/dotenv-kotlin?utm_source=github.com&utm_medium=referral&utm_content=cdimascio/dotenv-kotlinv&utm_campaign=Badge_Grade_Dashboard) [![All Contributors](https://img.shields.io/badge/all_contributors-5-orange.svg?style=flat-square)](#contributors) [![](https://img.shields.io/gitter/room/cdimascio-oss/community?color=%23eb205a)](https://gitter.im/cdimascio-oss/community) ![](https://img.shields.io/badge/license-Apache%202.0-orange.svg)
 
 A port of the Ruby dotenv project for Java and Kotlin. Load environment variables from a `.env` file.
 
@@ -25,6 +25,11 @@ Use `dotenv.get("...")` instead of Java's `System.getenv(...)`.
 
 ## Install
 
+Requires Java 11 or newer. Version 6.6.0 uses [dotenv-java 3.3.0](https://github.com/cdimascio/dotenv-java/releases/tag/v3.3.0).
+When upgrading, check double-quoted values for missing closing quotes and unexpected
+text after the closing quote. Strict parsing now reports these errors with the
+starting line number and omits the entry contents.
+
 Looking for the pure Java variant (no Kotlin), get [dotenv-java](https://github.com/cdimascio/dotenv-java).
 
 ### Maven 
@@ -32,21 +37,21 @@ Looking for the pure Java variant (no Kotlin), get [dotenv-java](https://github.
 <dependency>
     <groupId>io.github.cdimascio</groupId>
     <artifactId>dotenv-kotlin</artifactId>
-    <version>6.5.1</version>
+    <version>6.6.0</version>
 </dependency>
 ```
 
-[Previous versions](https://github.com/cdimascio/java-dotenv#Previous-Versions-of-java-dotenv)
+[Previous versions](https://github.com/cdimascio/dotenv-kotlin/releases)
 
 ### Gradle
 #### Gradle Groovy DSL
 ```groovy
-implementation 'io.github.cdimascio:dotenv-kotlin:6.5.1'
+implementation 'io.github.cdimascio:dotenv-kotlin:6.6.0'
 ```
 
 #### Gradle Kotlin DSL
 ```kotlin
-implementation("io.github.cdimascio:dotenv-kotlin:6.5.1")
+implementation("io.github.cdimascio:dotenv-kotlin:6.6.0")
 ```
 
 ## Usage
@@ -57,7 +62,7 @@ Create a `.env` file in the root of your project
 ```dosini
 # formatted as key=value
 MY_ENV_VAR1=some_value
-MY_EVV_VAR2=some_value
+MY_ENV_VAR2=some_value
 MY_ENV_MULTI_LINE="some
 multiline
 value"
@@ -175,7 +180,6 @@ With **Java**
 ```java
 for (DotenvEntry e : dotenv.entries()) {
     System.out.println(e.getKey());
-    System.out.println(e.getValue());
 }
 ```
 
@@ -184,7 +188,21 @@ or with **Kotlin**
 ```kotlin
 for (e in dotenv.entries()) {
     println(e.key)
-    println(e.value)
+}
+```
+
+By default, `entries()` includes host environment variables. To iterate only over
+the values declared in the file, use `Dotenv.Filter.DECLARED_IN_ENV_FILE`.
+This returns the file values even when the host overrides a key during lookup.
+
+```kotlin
+import io.github.cdimascio.dotenv.Dotenv
+import io.github.cdimascio.dotenv.dotenv
+
+val env = dotenv()
+val fileEntries = env.entries(Dotenv.Filter.DECLARED_IN_ENV_FILE)
+for (entry in fileEntries) {
+    println(entry.key)
 }
 ```
 
@@ -291,7 +309,7 @@ for (e in dotenv.entries()) {
 	```
 
 ## Examples
-- with [Maven (simple)](https://github.com/cdimascio/dotenv-kotlin-example)
+- with [Maven (simple)](./examples/maven-simple)
 - with [Spring MVC](https://github.com/cdimascio/kotlin-spring-mvc-template)
 - with [Spring Webflux](https://github.com/cdimascio/kotlin-swagger-spring-functional-template)
 - with [Android](https://github.com/cdimascio/android-example/blob/master/app/src/main/java/com/example/dimascio/myapp/MainActivity.kt) 
@@ -349,7 +367,7 @@ dotenv.entries().forEach { (key, value) -> System.setProperty(key, value) }
 
 **Q**: Can I supply a multi-line value?
 
-**A**: dotenv-kotlin exhibits the same behavior as Java's `System.getenv(...)`, thus if a multi-line value is needed you might consider encoding it via e.g. Base64. see this [comment](https://github.com/cdimascio/dotenv-kotlin/issues/28#issuecomment-489443975) for details.
+**A**: Yes. Wrap the value in double quotes and use actual line breaks, as shown in the usage example. The Kotlin DSL preserves newlines and literal `#` characters inside the quoted text.
 
 
 **Note and reference**: The FAQs present on [motdotla's dotenv](https://github.com/motdotla/dotenv#faq) node project page are so well done that I've included those that are relevant in the FAQs above.
