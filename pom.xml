@@ -52,7 +52,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>11</maven.compiler.release>
     <!-- Emit Kotlin 2.0 metadata for existing Kotlin 1.9 clients. -->
-    <kotlin.plugin.version>2.3.21</kotlin.plugin.version>
+    <kotlin.plugin.version>2.5.0</kotlin.plugin.version>
     <kotlin.compiler.jvmTarget>${maven.compiler.release}</kotlin.compiler.jvmTarget>
     <kotlin.compiler.languageVersion>2.0</kotlin.compiler.languageVersion>
     <kotlin.compiler.daemon>false</kotlin.compiler.daemon>
