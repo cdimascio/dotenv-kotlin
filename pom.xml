@@ -61,7 +61,7 @@
     <junit.version>5.14.5</junit.version>
     <dokka.version>2.3.1</dokka.version>
     <maven.compiler.plugin>3.16.0</maven.compiler.plugin>
-    <maven.source.plugin>3.4.0</maven.source.plugin>
+    <maven.source.plugin>3.5.0</maven.source.plugin>
     <maven.jar.plugin>3.5.1</maven.jar.plugin>
     <maven.jacoco.plugin>0.8.16</maven.jacoco.plugin>
     <maven.surefire.plugin>3.7.0</maven.surefire.plugin>
